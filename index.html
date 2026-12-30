@@ -26,6 +26,11 @@ a{color:inherit}
 .logo{font:700 15px 'JB';letter-spacing:.24em;display:flex;align-items:center;gap:10px}
 .logo i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(214,50,42,.22);animation:rec 1.4s infinite}
 @keyframes rec{50%{opacity:.25}}
+.ny{margin-left:auto;display:flex;align-items:center;gap:8px;background:#26231d;border:1px solid #3a352c;border-radius:999px;padding:6px 14px 6px 10px}
+.ny b{font:700 14px 'JB';color:var(--amber);letter-spacing:.04em}
+.ny small{font:500 11.5px 'JB';color:#a8a294}
+.ny[hidden]{display:none}
+.ny + .by{margin-left:14px}
 .top .by{margin-left:auto;font:500 13px 'JB';color:#a8a294;text-decoration:none}
 .top .by:hover{color:#fff}
 .intro{position:relative;max-width:1240px;margin:0 auto;padding:6px 24px 18px;display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
@@ -125,16 +130,18 @@ footer{max-width:1240px;margin:0 auto;padding:6px 24px 50px;color:#8d877a;font-s
  .intro p{font-size:14px}
  .intro{padding-bottom:12px}
  .bar span{display:none}
+ .ny small{display:none}
+ .top .by{font-size:12px}
  .verdict .acts{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="logo"><i></i>LEAKED</div><a class="by" href="https://x.com/defimaren" target="_blank" rel="noopener">by @defimaren</a></header>
+<header class="top"><div class="logo"><i></i>LEAKED</div><div class="ny" id="ny" hidden><span>🥂</span><b id="nyT">--:--:--</b><small id="nyL">till 2027, your time</small></div><a class="by" href="https://x.com/defimaren" target="_blank" rel="noopener">by @defimaren</a></header>
 <section class="intro">
   <h1>You didn't click anything. <em>It already knows.</em></h1>
-  <p>This is what <b>every website</b> can read about you the second you open it. No permission, no cookies, no login. This page runs only in your browser and sends <b>nothing</b> anywhere.</p>
+  <p>Before you start 2027, see what <b>every website</b> can read about you the second you open it. No permission, no cookies, no login. This page runs only in your browser and sends <b>nothing</b> anywhere.</p>
 </section>
 
 <main class="app">
@@ -176,7 +183,7 @@ footer{max-width:1240px;margin:0 auto;padding:6px 24px 50px;color:#8d877a;font-s
 </main>
 
 <section class="below">
-  <div class="card"><h4>How to leak less</h4>
+  <div class="card"><h4>Your 2027 resolution: leak less</h4>
     <ul>
       <li><b>Use a browser that fights fingerprinting:</b> Brave, Firefox with strict protection, or Tor Browser. Safari's private mode adds protection too.</li>
       <li><b>Block trackers</b> with a content blocker like uBlock Origin.</li>
@@ -265,6 +272,25 @@ function ref(){
   try{ const h = new URL(r).hostname.replace(/^www\./,''); const map = {'t.co':'X (Twitter)','x.com':'X (Twitter)','twitter.com':'X (Twitter)','l.facebook.com':'Facebook','lm.facebook.com':'Facebook','instagram.com':'Instagram','l.instagram.com':'Instagram','reddit.com':'Reddit','out.reddit.com':'Reddit','t.me':'Telegram','google.com':'Google search','youtube.com':'YouTube','linkedin.com':'LinkedIn','lnkd.in':'LinkedIn','tiktok.com':'TikTok'}; return map[h] || h; }catch(e){ return null; }
 }
 
+/* ---------- new year ---------- */
+function nyTarget(){ const n = new Date(); return new Date(n.getFullYear() + 1, 0, 1, 0, 0, 0); }
+function isNY(){ const n = new Date(); return (n.getMonth() === 0 && n.getDate() <= 2); }
+function nyText(){
+  if(isNY()) return `you're in ${new Date().getFullYear()}. happy new year 🎉`;
+  const ms = nyTarget() - new Date(); const h = Math.floor(ms/3.6e6), m = Math.floor(ms/6e4)%60;
+  return h < 48 ? `in ${h}h ${m}m` : `in ${Math.ceil(ms/8.64e7)} days`;
+}
+(function nyChip(){
+  const n = new Date(); const show = (n.getMonth() === 11 && n.getDate() >= 24) || isNY();
+  if(!show) return; $('ny').hidden = false;
+  const tick = () => {
+    if(isNY()){ $('nyT').textContent = 'HAPPY ' + new Date().getFullYear(); $('nyL').textContent = 'still identified'; return; }
+    const ms = nyTarget() - new Date(); const h = Math.floor(ms/3.6e6), m = Math.floor(ms/6e4)%60, s2 = Math.floor(ms/1000)%60;
+    $('nyT').textContent = `${pad(h)}:${pad(m)}:${pad(s2)}`;
+  };
+  tick(); setInterval(tick, 1000);
+})();
+
 /* ---------- build the file ---------- */
 async function collect(){
   const S = [];
@@ -303,6 +329,7 @@ async function collect(){
     ['Your area', city ? `${city} area` : null, city ? `from your clock settings (${tz})` : ''],
     ['Your local time', now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) + (off ? ` · ${off}` : ''), now.getHours() < 5 ? '<span class="red">up late, aren\'t you</span>' : ''],
     ['Languages you speak', langNames.join(', ')],
+    ['Your midnight', nyText(), 'we know exactly when your new year starts'],
   ]]);
   // RIGHT NOW
   let bat = null;
@@ -358,6 +385,7 @@ async function run(){
       if(si===0 && ri===0) logLine(`device identified: ${txt}`);
       if(r[0]==='Your area') logLine(`area guessed: ${txt}`, true);
       if(r[0]==='Battery') logLine(`battery read: ${txt}`, true);
+      if(r[0]==='Your midnight') logLine(`your new year starts ${txt}`);
     }
   }
   await sleep(300);
@@ -365,6 +393,7 @@ async function run(){
   $('ftitle').textContent = '№ ' + fp;
   logLine(`tracking ID assigned: ${fp}`, true);
   await sleep(350);
+  const nowD = new Date(); if(isNY()) $('stamp').innerHTML = 'IDENTIFIED<small>STILL, IN ' + nowD.getFullYear() + '</small>'; else if(nowD.getMonth() === 11 && nowD.getDate() >= 24) $('stamp').innerHTML = 'IDENTIFIED<small>SEE YOU IN ' + (nowD.getFullYear()+1) + '</small>';
   $('stamp').classList.add('on');
   $('vbig').innerHTML = `<b>${known} things</b> known.<br>0 clicks.`;
   window.__known = known; window.__fp = fp;
@@ -399,7 +428,7 @@ setTimeout(() => logLine('still here after 30s'), 30000);
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 $('again').onclick = () => { logLine('rescan requested'); run(); };
 $('incog').onclick = () => { toast('Copy this link, open a private/incognito tab and paste it. In most browsers your ID stays the same.'); try{ navigator.clipboard.writeText(location.href.split('#')[0]); }catch(e){} logLine('incognito test: link copied'); };
-$('share').onclick = () => { const n = window.__known || 'a lot of'; const text = `this site knew ${n} things about me before i clicked anything 💀 check yours:`; window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(location.origin + location.pathname), '_blank', 'noopener'); };
+$('share').onclick = () => { const n = window.__known || 'a lot of'; const text = isNY() ? `this site knew ${n} things about me before i clicked anything. happy new year i guess 💀 check yours:` : `this site knew ${n} things about me before i clicked anything. new browser for 2027 💀 check yours:`; window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(location.origin + location.pathname), '_blank', 'noopener'); };
 run();
 })();
 </script>
